@@ -1,131 +1,131 @@
-# 🔌 Connecting the AntMiner Board and the Raspbarry Pi 3
+# 🔌 Conectando a Placa AntMiner e o Raspberry Pi 3
 
-## 📑 Table of Contents
+## 📑 Sumário
 
-- [Accessing the SSH of the AntMiner Board and the Raspbarry Pi 3](#-accessing-the-ssh-of-the-antminer-board-and-the-raspbarry-pi-3)
-  - [Antminer's SSH](#antminers-ssh)
-  - [Raspbarry Pi's SSH](#raspbarry-pis-ssh)
-- [Communication between the Antiminer Control Board and the Raspbarry Pi 3](#-communication-between-the-antiminer-control-board-and-the-raspbarry-pi-3)
-  - [Setting up the physical connection](#setting-up-the-physical-connection)
-  - [Setting up some configurations](#setting-up-some-configurations)
+- [Acessando o SSH da Placa AntMiner e do Raspberry Pi 3](#-acessando-o-ssh-da-placa-antminer-e-do-raspberry-pi-3)
+  - [SSH do Antminer](#ssh-do-antminer)
+  - [SSH do Raspberry Pi](#ssh-do-raspberry-pi)
+- [Comunicação entre a Placa de Controle Antminer e o Raspberry Pi 3](#-comunicação-entre-a-placa-de-controle-antminer-e-o-raspberry-pi-3)
+  - [Configurando a conexão física](#configurando-a-conexão-física)
+  - [Fazendo algumas configurações](#fazendo-algumas-configurações)
 
 ---
 
-## 🖥️ Accessing the SSH of the AntMiner Board and the Raspbarry Pi 3
+## 🖥️ Acessando o SSH da Placa AntMiner e do Raspberry Pi 3
 
-The aproach we took was connecting the AntMiner board directly with the Ethernet cable input of the PC while it's configured to share it's connection with any wired device. If you don't know how to do it, follow the instructions below; if it is not the case, you can skip them.
+A abordagem que adotamos foi conectar a placa AntMiner diretamente à entrada de cabo Ethernet do PC enquanto ele está configurado para compartilhar sua conexão com qualquer dispositivo cabeado. Se você não sabe como fazer isso, siga as instruções abaixo; caso contrário, pode pulá-las.
 
-1. Access the `Configuration` app in Ubuntu and click on `Network`.
-2. Click on the gear icon to access `Network Settings`.
-3. There, in the `IPv4` tab, select `Shared with other computers` and click `Apply`.
+1. Acesse o aplicativo `Configurações` no Ubuntu e clique em `Rede`.
+2. Clique no ícone de engrenagem para acessar as `Configurações de Rede`.
+3. Lá, na aba `IPv4`, selecione `Compartilhado com outros computadores` e clique em `Aplicar`.
 
-The Raspbarry Pi was connected to the same wifi the PC is connected.
+O Raspberry Pi foi conectado ao mesmo Wi-Fi em que o PC está conectado.
 
 > [!IMPORTANT]
-> Please, use Linux.
+> Por favor, use Linux.
 
-### Antminer's SSH
+### SSH do Antminer
 
-**1.** Install the network mapping tool `nmap` by running:
+**1.** Instale a ferramenta de mapeamento de rede `nmap` executando:
 
 ```bash
 sudo apt install nmap
 ```
 
-**2.** After the installation, run the following command:
+**2.** Após a instalação, execute o seguinte comando:
 
 ```bash
 ip -4 route | grep 'proto kernel
 ```
 
-**3.** Look for the DHCP's ip created by linux (usually `10.42.0.X/X`) and then run:
+**3.** Procure o IP DHCP criado pelo Linux (geralmente `10.42.0.X/X`) e então execute:
 
 ```bash
 sudo nmap -sn 10.42.0.X/X
 ```
 
 > [!TIP]
-> Replace `X/X` by the IP and range you found and it's corresponding range, if you didn't take the same aproach as we did and connected the Board to a router, the IP and range is usually `192.168.X.X/XX`
+> Substitua `X/X` pelo IP e intervalo correspondentes que você encontrou. Se você não adotou a mesma abordagem que nós e conectou a placa a um roteador, o IP e o intervalo geralmente são `192.168.X.X/XX`.
 
-**4.** Find the right device and it's IP and access the SSH by running:
+**4.** Encontre o dispositivo correto e seu IP, e acesse o SSH executando:
 
 ```bash
 ssh -o KexAlgorithms=+diffie-hellman-group14-sha1 -o HostKeyAlgorithms=+ssh-rsa root@10.42.0.X
 ```
 
 > [!NOTE]
-> Because of the elder operating system Bitmain on the board, Linux has some troble connecting with the board. The flags `+diffie-hellman-group14-sha1` and `+ssh-rsa` are needed for a SSH connection.
+> Devido ao sistema operacional mais antigo da Bitmain na placa, o Linux tem alguma dificuldade para se conectar a ela. As flags `+diffie-hellman-group14-sha1` e `+ssh-rsa` são necessárias para a conexão SSH.
 
-**5.** After accessing the SSH, it will ask something and will await for a input, type `yes`.
-After typing, the command line will ask for a password. The default password fof the Bitmain facotry firmware is usuaaly `admin`, if it doesn't work, try typing `root`.
+**5.** Após acessar o SSH, ele fará uma pergunta e aguardará uma entrada; digite `yes`.
+Depois de digitar, a linha de comando pedirá uma senha. A senha padrão do firmware de fábrica da Bitmain geralmente é `admin`; se não funcionar, tente digitar `root`.
 
-Once averything go well, you should see the following text in you terminal.
+Se tudo der certo, você deverá ver o seguinte texto no seu terminal.
 
 ```console
 root@antMiner:~#
 ```
 
-### Raspbarry Pi's SSH
+### SSH do Raspberry Pi
 
 ---
 
-## 🔗 Communication between the Antiminer Control Board and the Raspbarry Pi 3
+## 🔗 Comunicação entre a Placa de Controle Antminer e o Raspberry Pi 3
 
-### Setting up the physical connection
+### Configurando a conexão física
 
-If you look closely to the Antiminer Control Board you can see tree pins near the boot configuration jumpers, the microSD Card slot and the Ethernet module. The slot is labeled **J12** and the pins are **GND**, **TXD** and **RXD**.
+Se você olhar de perto para a Placa de Controle Antminer, poderá ver três pinos próximos aos jumpers de configuração de boot, ao slot de cartão microSD e ao módulo Ethernet. O conector é identificado como **J12** e os pinos são **GND**, **TXD** e **RXD**.
 
-#### Connecting the wires to the Rasbarry Pi 3
+#### Conectando os fios ao Raspberry Pi 3
 
-| Antminer (J12) |     | Rasbarry Pi            | Physical pin |
-| :------------: | :-: | :--------------------- | :----------: |
-| `GND`          | ➜   | `GND`                  | 6            |
-| `TXD`          | ➜   | `GPIO14` (RX)          | 8            |
-| `RXD`          | ➜   | `GPIO15` (TX)          | 10           |
+| Antminer (J12) |     | Raspberry Pi           | Pino físico |
+| :------------: | :-: | :--------------------- | :---------: |
+| `GND`          | ➜   | `GND`                  | 6           |
+| `TXD`          | ➜   | `GPIO14` (RX)          | 8           |
+| `RXD`          | ➜   | `GPIO15` (TX)          | 10          |
 
-### Setting up some configurations
+### Fazendo algumas configurações
 
-#### Enabling Serial Port on Raspbarry Pi 3
+#### Habilitando a Porta Serial no Raspberry Pi 3
 
-Type `sudo raspi-config` in the terminal and follow the instructions:
+Digite `sudo raspi-config` no terminal e siga as instruções:
 
-1. Go to `Interface Options`
-2. Select `Serial Port`
+1. Vá em `Interface Options`
+2. Selecione `Serial Port`
 
-There, you should disable the login **shell over serial** and enable **hardware serial interface**.
+Lá, você deve desabilitar o **shell de login via serial** e habilitar a **interface serial de hardware**.
 
-#### UART Clock Drift problem (Disabling Bluetooth)
+#### Problema de Desvio de Clock UART (Desabilitando o Bluetooth)
 
 > [!WARNING]
-> Because the default port's baud reate fluctuated with CPU clock changes (causing framing errors and data corruption), Blutooth must be disabled.
+> Como a taxa de transmissão (baud rate) da porta padrão flutuava com as mudanças de clock da CPU (causando erros de enquadramento e corrupção de dados), o Bluetooth deve ser desabilitado.
 
-Acces the Pi's boot configuration file by running `sudo nano /boot/firmware/config.txt` or `sudo nano /boot/config.txt` depending on the OS version.
+Acesse o arquivo de configuração de boot do Pi executando `sudo nano /boot/firmware/config.txt` ou `sudo nano /boot/config.txt`, dependendo da versão do sistema operacional.
 
-Add the following line into the file:
+Adicione a seguinte linha ao arquivo:
 
 ```ini
 dtoverlay=disable-bt
 ```
 
-To verify if everything went well, run:
+Para verificar se tudo deu certo, execute:
 
 ```bash
 ls -l /dev/serial0
 ```
 
-The output should show the following:
+A saída deve mostrar o seguinte:
 
 ```console
 lrwxrwxrwx 1 root root 5 Oct 29 01:46 /dev/serial0 -> ttyAMA0
 ```
 
-#### Granting permanent read/write access to the serial interface
+#### Concedendo acesso permanente de leitura/escrita à interface serial
 
-Write this command:
+Execute este comando:
 
 ```bash
 sudo usermod -a -G dialout $USER
 ```
 
 > [!NOTE]
-> This command is needed otherwise your user won't have permission to write data to the serial interface and **permission denied** like errors will show.
+> Este comando é necessário, caso contrário o seu usuário não terá permissão para gravar dados na interface serial e erros do tipo **permission denied** aparecerão.

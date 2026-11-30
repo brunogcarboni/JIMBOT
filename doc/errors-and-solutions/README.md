@@ -1,19 +1,19 @@
-# Accessing the FGPA and using ARM as a clock-source
+# Acessando a FPGA e usando o ARM como fonte de clock
 
-1. Within the Vivado directory, open a terminal and type `xsct` and press `Enter`.
+1. Dentro do diretório do Vivado, abra um terminal, digite `xsct` e pressione `Enter`.
 
-2. Then:
+2. Em seguida:
     ```shell
     connect
     targets -set -filter {name =~ "ARM*#0"}
     rst -processor
     ```
     
-3. At last, go to `vivado_projects/{vivados_prj_name}.gen/sources_1/bd/zynq_processing_system7_0_0/` and open a terminal (in this folder), then write this:
+3. Por fim, vá até `vivado_projects/{vivados_prj_name}.gen/sources_1/bd/zynq_processing_system7_0_0/` e abra um terminal (nesta pasta), depois escreva isto:
 
     ```shell
     source ps7_init.tcl
     ps7_init
     ps7_post_config
     ```
-These commands reset the ARM core inside the Zynq SoC and prepare it to be used by the user-space programs.
+Esses comandos reiniciam o núcleo ARM dentro do SoC Zynq e o preparam para ser usado pelos programas em espaço de usuário.
