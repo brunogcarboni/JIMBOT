@@ -67,21 +67,64 @@ root@antMiner:~#
 
 ### SSH do Raspberry Pi
 
+Caso o Raspberry Pi esteja na mesma rede Wi-Fi do seu computador Ubuntu, você pode acessá-lo diretamente pelo hostname mDNS:
+
+```bash
+ssh jimbot@jimbot.local
+```
+
+Caso `jimbot.local` não resolva na rede, utilize uma das alternativas abaixo para descobrir o endereço IP do Raspberry Pi:
+
+#### Opção A — Varredura da sub-rede Wi-Fi/Roteador com `nmap`
+
+1. Verifique a sua sub-rede atual no PC Ubuntu com `ip -4 addr`.
+2. Faça a varredura da sub-rede com o `nmap` (substituindo `192.168.4.0/24` pela sua sub-rede real):
+
+```bash
+sudo nmap -sn 192.168.4.0/24
+```
+
+3. Procure pelo dispositivo cujo fabricante MAC seja **Raspberry Pi** e conecte-se via SSH usando o IP encontrado:
+
+```bash
+ssh jimbot@<ENDERECO_IP>
+```
+
+#### Opção B — Cabo Ethernet direto no PC Ubuntu
+
+1. Conecte um cabo Ethernet diretamente entre o notebook Ubuntu e o Raspberry Pi utilizando o mesmo perfil Ethernet **"Compartilhado com outros computadores"** configurado anteriormente para a AntMiner.
+2. Descubra o endereço `10.42.0.x` atribuído ao Raspberry Pi executando:
+
+```bash
+ip neigh | grep 10.42.0
+```
+
+3. Acesse o terminal via SSH:
+
+```bash
+ssh jimbot@10.42.0.<X>
+```
+
 ---
 
 ## 🔗 Comunicação entre a Placa de Controle Antminer e o Raspberry Pi 3
 
-### Configurando a conexão física
+### Configurando a conexão física (Com Ambas as Placas Desligadas)
 
-Se você olhar de perto para a Placa de Controle Antminer, poderá ver três pinos próximos aos jumpers de configuração de boot, ao slot de cartão microSD e ao módulo Ethernet. O conector é identificado como **J12** e os pinos são **GND**, **TXD** e **RXD**.
+Se você olhar de perto para a Placa de Controle Antminer, poderá ver três pinos próximos aos jumpers de configuração de boot, ao slot de cartão microSD e ao módulo Ethernet. O conector é identificado como **J12** e os pinos são **GND**, **TXD** (TX) e **RXD** (RX).
 
 #### Conectando os fios ao Raspberry Pi 3
 
-| Antminer (J12) |     | Raspberry Pi           | Pino físico |
-| :------------: | :-: | :--------------------- | :---------: |
-| `GND`          | ➜   | `GND`                  | 6           |
-| `TXD`          | ➜   | `GPIO14` (RX)          | 8           |
-| `RXD`          | ➜   | `GPIO15` (TX)          | 10          |
+Utilize três jumpers fêmea-fêmea entre a barra de 40 pinos GPIO do Raspberry Pi 3 e o conector UART de 3 pinos da AntMiner (em ligação cruzada `TX -> RX` e `RX -> TX`):
+
+| Antminer (J12) |     | Sinal no Pi | Raspberry Pi           | Pino físico |
+| :------------: | :-: | :---------: | :--------------------- | :---------: |
+| `GND`          | ➜   | `GND`       | `GND`                  | 6 (ou 9)    |
+| `RX` (`RXD`)   | ➜   | `TXD`       | `GPIO14` (UART TX)     | 8           |
+| `TX` (`TXD`)   | ➜   | `RXD`       | `GPIO15` (UART RX)     | 10          |
+
+> [!CAUTION]
+> Verifique se cada jumper está bem firme, confirme que `TX` está ligado ao `RX` (cruzado) e garanta que **nenhum fio encoste nos pinos físicos 2 ou 4 do Raspberry Pi (5V)**, pois os pinos lógicos operam em 3.3V.
 
 ### Fazendo algumas configurações
 
@@ -91,29 +134,49 @@ Digite `sudo raspi-config` no terminal e siga as instruções:
 
 1. Vá em `Interface Options`
 2. Selecione `Serial Port`
+3. Responda às perguntas da seguinte forma:
+   - *Would you like a login shell to be accessible over serial?* ➜ **No** (Desabilita o shell de login via serial)
+   - *Would you like the serial port hardware to be enabled?* ➜ **Yes** (Habilita a interface serial de hardware)
+4. Selecione **Finish** (você pode reiniciar após concluir o próximo passo).
 
-Lá, você deve desabilitar o **shell de login via serial** e habilitar a **interface serial de hardware**.
-
-#### Problema de Desvio de Clock UART (Desabilitando o Bluetooth)
+#### Problema de Desvio de Clock UART (Roteando `ttyAMA0` e Desabilitando o Bluetooth)
 
 > [!WARNING]
-> Como a taxa de transmissão (baud rate) da porta padrão flutuava com as mudanças de clock da CPU (causando erros de enquadramento e corrupção de dados), o Bluetooth deve ser desabilitado.
+> Como a taxa de transmissão (baud rate) da mini-UART padrão (`ttyS0`) flutua com as mudanças de clock da CPU (causando erros de enquadramento e corrupção de dados), é obrigatório desabilitar o Bluetooth para liberar a UART de hardware dedicada (`ttyAMA0`) nos pinos GPIO 14/15.
 
-Acesse o arquivo de configuração de boot do Pi executando `sudo nano /boot/firmware/config.txt` ou `sudo nano /boot/config.txt`, dependendo da versão do sistema operacional.
-
-Adicione a seguinte linha ao arquivo:
+1. Acesse o arquivo de configuração de boot do Pi executando `sudo nano /boot/firmware/config.txt` (no Raspberry Pi OS Bookworm/Trixie) ou `sudo nano /boot/config.txt` (em versões mais antigas).
+2. Vá até o final do arquivo e certifique-se de que as duas diretivas abaixo estejam posicionadas diretamente sob a seção **`[all]`** (e não sob seções específicas como `[pi4]`, `[cm4]` ou `[pi5]`):
 
 ```ini
+[all]
+enable_uart=1
 dtoverlay=disable-bt
 ```
 
-Para verificar se tudo deu certo, execute:
+3. Verifique se o console serial de login não permaneceu ativo na linha de comando de boot do kernel:
+
+```bash
+cat /boot/firmware/cmdline.txt
+```
+
+> [!NOTE]
+> A saída **não** deve conter `console=serial0,115200` nem `console=ttyAMA0,115200`. Caso contenha, edite `/boot/firmware/cmdline.txt` e remova apenas esse parâmetro `console=...`, mantendo todos os demais parâmetros em uma única linha.
+
+4. Caso esteja em uma versão antiga do sistema operacional, desabilite o serviço serial do Bluetooth:
+
+```bash
+sudo systemctl disable hciuart
+```
+
+*(No Raspberry Pi OS Bookworm/Trixie, a mensagem `"Unit hciuart.service does not exist"` é normal e pode ser ignorada, pois o `dtoverlay=disable-bt` já desativa o Bluetooth antes do kernel iniciar).*
+
+5. Para verificar se tudo deu certo após reiniciar (`sudo reboot`), execute:
 
 ```bash
 ls -l /dev/serial0
 ```
 
-A saída deve mostrar o seguinte:
+A saída deve mostrar `/dev/serial0` apontando para `ttyAMA0` (e **não** para `ttyS0`):
 
 ```console
 lrwxrwxrwx 1 root root 5 Oct 29 01:46 /dev/serial0 -> ttyAMA0
@@ -121,11 +184,14 @@ lrwxrwxrwx 1 root root 5 Oct 29 01:46 /dev/serial0 -> ttyAMA0
 
 #### Concedendo acesso permanente de leitura/escrita à interface serial
 
-Execute este comando:
+Adicione o seu usuário ao grupo `dialout` e reinicie para aplicar as permissões:
 
 ```bash
 sudo usermod -a -G dialout $USER
+sudo reboot
 ```
 
+Para confirmar que a permissão está ativa, execute `groups` após o login e verifique se `dialout` aparece na listagem.
+
 > [!NOTE]
-> Este comando é necessário, caso contrário o seu usuário não terá permissão para gravar dados na interface serial e erros do tipo **permission denied** aparecerão.
+> Este comando é necessário para que scripts como o `commander.py` possam abrir `/dev/serial0` sem `sudo`, evitando erros do tipo **Permission denied**.
