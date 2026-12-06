@@ -6,7 +6,7 @@
   - [SSH do Antminer](#ssh-do-antminer)
   - [SSH do Raspberry Pi](#ssh-do-raspberry-pi)
 - [Comunicação entre a Placa de Controle Antminer e o Raspberry Pi 3](#-comunicação-entre-a-placa-de-controle-antminer-e-o-raspberry-pi-3)
-  - [Configurando a conexão física](#configurando-a-conexão-física)
+  - [Configurando a conexão física](#configurando-a-conexão-física-com-ambas-as-placas-desligadas)
   - [Fazendo algumas configurações](#fazendo-algumas-configurações)
 
 ---
@@ -24,6 +24,9 @@ O Raspberry Pi foi conectado ao mesmo Wi-Fi em que o PC está conectado.
 > [!IMPORTANT]
 > Por favor, use Linux.
 
+> [!NOTE]
+> **Quando o SSH na AntMiner é necessário:** O acesso SSH via Ethernet à AntMiner é utilizado para verificação inicial de saúde da placa e diagnósticos sobre o sistema operacional de fábrica da Bitmain (Angstrom Linux). Na operação final do robô, o controle dos motores roda em **bare-metal via JTAG** (`xsct run_jimbot.tcl`), reiniciando o ARM e substituindo o sistema da Bitmain — dispensando o cabo Ethernet na AntMiner durante a execução (veja [Hardware FPGA e Firmware](../fpga-e-firmware/README.md)).
+
 ### SSH do Antminer
 
 **1.** Instale a ferramenta de mapeamento de rede `nmap` executando:
@@ -35,7 +38,7 @@ sudo apt install nmap
 **2.** Após a instalação, execute o seguinte comando:
 
 ```bash
-ip -4 route | grep 'proto kernel
+ip -4 route | grep 'proto kernel'
 ```
 
 **3.** Procure o IP DHCP criado pelo Linux (geralmente `10.42.0.X/X`) e então execute:
@@ -195,3 +198,7 @@ Para confirmar que a permissão está ativa, execute `groups` após o login e ve
 
 > [!NOTE]
 > Este comando é necessário para que scripts como o `commander.py` possam abrir `/dev/serial0` sem `sudo`, evitando erros do tipo **Permission denied**.
+
+---
+
+[🏠 Índice da Documentação](../README.md) | [Próximo: Hardware FPGA (Vivado) e Firmware Bare-Metal ARM (Vitis) ➡️](../fpga-e-firmware/README.md)

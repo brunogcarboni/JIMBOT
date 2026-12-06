@@ -3,6 +3,7 @@
 ## 📑 Sumário
 
 - [Visão Geral da Arquitetura PS + PL](#-visão-geral-da-arquitetura-ps--pl)
+- [0. Pré-requisitos do Ambiente (Ubuntu 24.04 + Vivado/Vitis 2023.2)](#0-pré-requisitos-do-ambiente-ubuntu-2404--vivadovitis-20232)
 - [1. Inventário de Projetos no Workspace](#1-inventário-de-projetos-no-workspace)
 - [2. Projeto Final de Controle de Motores no Vivado (`project_1.xpr`)](#2-projeto-final-de-controle-de-motores-no-vivado-project_1xpr)
   - [2.1. Configuração do Projeto e do Block Design (`design_1.bd`)](#21-configuração-do-projeto-e-do-block-design-design_1bd)
@@ -37,7 +38,29 @@ flowchart LR
 - **FPGA (PL — Vivado):** Executa o módulo Verilog `motor_sequencer`, alimentado pelo clock `FCLK_CLK0` de `50 MHz` vindo do PS. Ele gera em hardware puro uma onda quadrada contínua de **`2 kHz`** para os pulsos de passo (`CLK`), habilita os drivers (`EN` ativo em nível baixo) e controla os sinais de sentido (`CW`) e o *gating* do clock nos conectores **J7** e **J8**.
 
 > [!TIP]
-> Para testar a comunicação UART em bancada e validar os sinais elétricos nos conectores J7/J8 após gravar o hardware e o firmware, consulte [Controle de Motores e Testes de Comunicação UART](../motor-control-and-uart-testing/README.md).
+> Para testar a comunicação UART em bancada e validar os sinais elétricos nos conectores J7/J8 após gravar o hardware e o firmware, consulte [Controle de Motores e Testes de Comunicação UART](../controle-de-motores-e-teste-uart/README.md).
+
+---
+
+## 0. Pré-requisitos do Ambiente (Ubuntu 24.04 + Vivado/Vitis 2023.2)
+
+- **Bibliotecas legadas no Ubuntu 24.04 (`noble`):** Os pacotes `libncurses5` e `libtinfo5` exigidos pelo instalador da Xilinx foram removidos do Ubuntu 24.04. Instale as versões 6 e crie os links simbólicos antes de executar o instalador:
+  ```bash
+  sudo apt update
+  sudo apt install libncurses6 libncurses-dev libncursesw6 libtinfo6
+  sudo ln -s /usr/lib/x86_64-linux-gnu/libtinfo.so.6 /usr/lib/x86_64-linux-gnu/libtinfo.so.5
+  sudo ln -s /usr/lib/x86_64-linux-gnu/libncurses.so.6 /usr/lib/x86_64-linux-gnu/libncurses.so.5
+  ```
+- **Instalação enxuta:** No instalador unificado da Xilinx (**Vitis + Vivado 2023.2**), desmarque todas as famílias de dispositivos **exceto `Zynq-7000`** para reduzir o espaço em disco. Caso a partição `/` não tenha espaço suficiente, instale em uma partição maior (ex.: `/home/user/Applications/Xilinx`).
+- **Drivers do cabo JTAG (Xilinx Platform Cable USB):** Após instalar, registre os drivers no Ubuntu:
+  ```bash
+  cd <DIRETORIO_XILINX>/Vivado/2023.2/data/xicom/cable_drivers/lin64/install_script/install_drivers/
+  sudo ./install_drivers
+  ```
+- **Inicialização no terminal:** Antes de abrir o Vivado, o Vitis ou rodar `xsct`, carregue as variáveis de ambiente:
+  ```bash
+  source <DIRETORIO_XILINX>/Vivado/2023.2/settings64.sh
+  ```
 
 ---
 
@@ -306,7 +329,7 @@ int main(void) {
 
 Localização: `/home/user/jimbot_script/run_jimbot.tcl`
 
-Para evitar o *kernel panic* do sistema Bitmain de fábrica (que parava o clock `FCLK_CLK0` ao carregar bitstreams manualmente — veja também [Erros e Soluções](../errors-and-solutions/README.md#1-acessando-a-fpga-e-usando-o-arm-como-fonte-de-clock)) e automatizar todo o processo de *bring-up* via JTAG (**Xilinx Platform Cable USB**), foi criado o script abaixo, executado com `xsct run_jimbot.tcl`:
+Para evitar o *kernel panic* do sistema Bitmain de fábrica (que parava o clock `FCLK_CLK0` ao carregar bitstreams manualmente — veja também [Erros e Soluções](../erros-e-solucoes/README.md#1-acessando-a-fpga-e-usando-o-arm-como-fonte-de-clock)) e automatizar todo o processo de *bring-up* via JTAG (**Xilinx Platform Cable USB**), foi criado o script abaixo, executado com `xsct run_jimbot.tcl`:
 
 ```tcl
 connect
@@ -431,4 +454,8 @@ set_property IOSTANDARD LVCMOS33 [get_ports {test_pins_0[*]}]
 ```
 
 Posteriormente, esse IP customizado foi substituído pela arquitetura mais simples e direta de `project_1.xpr` (bloco padrão `axi_gpio_0` de 2 bits + módulo Verilog `motor_sequencer` com suporte aos 4 estados: Parado, Esquerda, Direita e Frente).
+
+---
+
+[⬅️ Anterior: Conectando a Placa AntMiner e o Raspberry Pi 3](../conectando-placa-e-raspberry/README.md) | [🏠 Índice da Documentação](../README.md) | [Próximo: Controle de Motores e Testes de Comunicação UART ➡️](../controle-de-motores-e-teste-uart/README.md)
 

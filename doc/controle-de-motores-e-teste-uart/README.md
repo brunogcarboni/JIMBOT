@@ -18,7 +18,7 @@ A arquitetura de acionamento dos motores de passo (controlados por drivers **TB6
 `Raspberry Pi 3 (/dev/serial0 @ 115200 baud)` ➜ `UART 1 (Zynq PS - ARM)` ➜ `Barramento AXI GPIO (0x41200000)` ➜ `Lógica Programável (FPGA PL - 4 estados)` ➜ `Conectores J7 e J8 (Drivers TB6560)`
 
 > [!NOTE]
-> Para detalhes completos da configuração do Vivado (`project_1.xpr`), código Verilog (`motor.v`), projeto Vitis (`jimbot_motor_test`) e código-fonte em C (`main.c`), consulte [Hardware FPGA (Vivado) e Firmware Bare-Metal ARM (Vitis)](../fpga-and-firmware/README.md).
+> Para detalhes completos da configuração do Vivado (`project_1.xpr`), código Verilog (`motor.v`), projeto Vitis (`jimbot_motor_test`) e código-fonte em C (`main.c`), consulte [Hardware FPGA (Vivado) e Firmware Bare-Metal ARM (Vitis)](../fpga-e-firmware/README.md).
 
 ---
 
@@ -31,7 +31,7 @@ A arquitetura de acionamento dos motores de passo (controlados por drivers **TB6
 xsct run_jimbot.tcl
 ```
 
-O script `/home/user/jimbot_script/run_jimbot.tcl` automatiza o reset do APU, a inicialização dos clocks e periféricos (`ps7_init`), a gravação do bitstream `design_1_wrapper.bit`, a liberação do clock `FCLK_CLK0` (`ps7_post_config`) e a execução do executável `jimbot_motor_test.elf` no núcleo ARM #0 (veja o código completo em [Hardware FPGA e Firmware](../fpga-and-firmware/README.md#4-script-de-carregamento-e-execução-via-jtagxsct-run_jimbottcl)).
+O script `/home/user/jimbot_script/run_jimbot.tcl` automatiza o reset do APU, a inicialização dos clocks e periféricos (`ps7_init`), a gravação do bitstream `design_1_wrapper.bit`, a liberação do clock `FCLK_CLK0` (`ps7_post_config`) e a execução do executável `jimbot_motor_test.elf` no núcleo ARM #0 (veja o código completo em [Hardware FPGA e Firmware](../fpga-e-firmware/README.md#4-script-de-carregamento-e-execução-via-jtagxsct-run_jimbottcl)).
 
 > [!TIP]
 > **Verificação inicial:** O XSCT deve concluir o download do bitstream e do arquivo `.elf` sem erros. Com o osciloscópio ou multímetro nos conectores **J7** e **J8**, confirme que a placa inicia no estado seguro de parada (**Stop**), com ambos os sinais de clock (`w1_clk_0` no pino `T20` e `w2_clk_0` no pino `Y19`) em **`0 V`**.
@@ -102,4 +102,8 @@ Durante a execução, cada estado será mantido por 2 segundos antes de avançar
   mrd -force 0x41200000
   ```
   O retorno `00000003` confirma que o byte foi recebido via UART 1 pelo ARM e repassado ao hardware da FPGA.
+
+---
+
+[⬅️ Anterior: Hardware FPGA (Vivado) e Firmware Bare-Metal ARM (Vitis)](../fpga-e-firmware/README.md) | [🏠 Índice da Documentação](../README.md) | [Próximo: Pipeline de Visão Computacional em Tempo Real ➡️](../pipeline-de-visao-computacional/README.md)
 

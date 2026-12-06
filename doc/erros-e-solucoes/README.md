@@ -33,7 +33,7 @@
 Esses comandos reiniciam o núcleo ARM dentro do SoC Zynq (evitando o *kernel panic* do sistema Bitmain de fábrica que interrompe o `FCLK_CLK0`) e habilitam o clock de `50 MHz` para a FPGA.
 
 > [!TIP]
-> No projeto final de controle dos motores, toda essa sequência (incluindo reset do APU, gravação do bitstream `.bit` e download do `.elf`) foi automatizada no script [`run_jimbot.tcl`](../fpga-and-firmware/README.md#4-script-de-carregamento-e-execução-via-jtagxsct-run_jimbottcl).
+> No projeto final de controle dos motores, toda essa sequência (incluindo reset do APU, gravação do bitstream `.bit` e download do `.elf`) foi automatizada no script [`run_jimbot.tcl`](../fpga-e-firmware/README.md#4-script-de-carregamento-e-execução-via-jtagxsct-run_jimbottcl).
 
 ---
 
@@ -205,3 +205,7 @@ O script Python envia os caracteres pela serial sem exibir erros, mas os pinos d
      ```
    - **Leitura `00000003`:** Confirma que a UART 1 e o código em C no ARM receberam e processaram o comando com sucesso.
    - **Leitura `00000000`:** Indica que o byte nunca chegou à UART 1 da AntMiner (verifique a fiação física nos pinos 8, 10 e 6 do Pi e o mapeamento `/dev/serial0 -> ttyAMA0`).
+
+---
+
+[⬅️ Anterior: Pipeline de Visão Computacional em Tempo Real](../pipeline-de-visao-computacional/README.md) | [🏠 Índice da Documentação](../README.md)

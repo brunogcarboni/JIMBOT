@@ -16,6 +16,9 @@
 
 Após validar a comunicação serial entre o Raspberry Pi 3 e a placa AntMiner, o pipeline de visão computacional (`vision/run/main.py`) utiliza uma webcam USB conectada ao Raspberry Pi 3 para detectar e rastrear o objeto-alvo (**trena**) em tempo real, convertendo a posição e a proximidade do alvo em comandos seriais (`'r'`, `'e'`, `'d'`, `'p'`) enviados automaticamente via `/dev/serial0` para o controle dos motores.
 
+> [!NOTE]
+> Para detalhes de instalação das dependências Python (`.venv`), coleta de dados, treinamento do modelo NanoDet e obtenção dos pesos (`model_best.ckpt`), consulte [vision/README.md](../../vision/README.md) e [vision/run/README.md](../../vision/run/README.md).
+
 ---
 
 ## 1. Preparação e Execução do Pipeline (`main.py`)
@@ -82,4 +85,8 @@ No arquivo `vision/run/commander.py`, o dicionário `SERIAL_CHAR` define qual ca
 > Por padrão, os estados intermediários `"reto-direita"` e `"reto-esquerda"` estão mapeados para `'r'`. Isso significa que o robô continuará avançando em linha reta enquanto a trena estiver visível (mesmo que deslocada do centro) e só fará o giro de pivô (`'e'` ou `'d'`) após o alvo sair completamente por uma das bordas da imagem.
 >
 > **Para habilitar centralização ativa enquanto o alvo ainda está visível:** Altere as entradas `"reto-direita"` e `"reto-esquerda"` dentro de `SERIAL_CHAR` no arquivo `commander.py` para `'d'` e `'e'`, respectivamente.
+
+---
+
+[⬅️ Anterior: Controle de Motores e Testes de Comunicação UART](../controle-de-motores-e-teste-uart/README.md) | [🏠 Índice da Documentação](../README.md) | [Próximo: Erros e Soluções (Troubleshooting) ➡️](../erros-e-solucoes/README.md)
 
