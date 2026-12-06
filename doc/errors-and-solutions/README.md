@@ -23,14 +23,17 @@
     rst -processor
     ```
     
-3. Por fim, vá até `vivado_projects/{vivados_prj_name}.gen/sources_1/bd/zynq_processing_system7_0_0/` e abra um terminal (nesta pasta), depois escreva isto:
+3. Por fim, **ainda dentro do prompt `xsct%`** (não em um terminal bash comum), navegue até a pasta gerada do IP `processing_system7` (ex.: `cd /home/user/vivado_projects/{vivados_prj_name}.gen/sources_1/bd/{bd_name}/ip/{bd_name}_processing_system7_0_0/`) e execute:
 
-    ```shell
+    ```tcl
     source ps7_init.tcl
     ps7_init
     ps7_post_config
     ```
-Esses comandos reiniciam o núcleo ARM dentro do SoC Zynq e o preparam para ser usado pelos programas em espaço de usuário.
+Esses comandos reiniciam o núcleo ARM dentro do SoC Zynq (evitando o *kernel panic* do sistema Bitmain de fábrica que interrompe o `FCLK_CLK0`) e habilitam o clock de `50 MHz` para a FPGA.
+
+> [!TIP]
+> No projeto final de controle dos motores, toda essa sequência (incluindo reset do APU, gravação do bitstream `.bit` e download do `.elf`) foi automatizada no script [`run_jimbot.tcl`](../fpga-and-firmware/README.md#4-script-de-carregamento-e-execução-via-jtagxsct-run_jimbottcl).
 
 ---
 
