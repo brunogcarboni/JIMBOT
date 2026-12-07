@@ -116,6 +116,10 @@ ssh jimbot@10.42.0.<X>
 
 Se você olhar de perto para a Placa de Controle Antminer, poderá ver três pinos próximos aos jumpers de configuração de boot, ao slot de cartão microSD e ao módulo Ethernet. O conector é identificado como **J12** e os pinos são **GND**, **TXD** (TX) e **RXD** (RX).
 
+![Placa AntMiner com os três jumpers no conector J12 e os fios dos conectores de motor](../../images/connections-miner.jpeg)
+
+*AntMiner com os três jumpers no conector **J12** (UART). Os fios coloridos nos headers superiores são os sinais de motor em **J7**/**J8**, detalhados no guia de controle de motores.*
+
 #### Conectando os fios ao Raspberry Pi 3
 
 Utilize três jumpers fêmea-fêmea entre a barra de 40 pinos GPIO do Raspberry Pi 3 e o conector UART de 3 pinos da AntMiner (em ligação cruzada `TX -> RX` e `RX -> TX`):
@@ -125,6 +129,10 @@ Utilize três jumpers fêmea-fêmea entre a barra de 40 pinos GPIO do Raspberry 
 | `GND`          | ➜   | `GND`       | `GND`                  | 6 (ou 9)    |
 | `RX` (`RXD`)   | ➜   | `TXD`       | `GPIO14` (UART TX)     | 8           |
 | `TX` (`TXD`)   | ➜   | `RXD`       | `GPIO15` (UART RX)     | 10          |
+
+![Raspberry Pi 3 com jumpers UART no header GPIO, alimentação, HDMI e USB](../../images/connections-rasp.jpeg)
+
+*Jumpers UART no GPIO do Raspberry Pi 3 (pinos 6, 8 e 10), com alimentação, HDMI e USB conectados.*
 
 > [!CAUTION]
 > Verifique se cada jumper está bem firme, confirme que `TX` está ligado ao `RX` (cruzado) e garanta que **nenhum fio encoste nos pinos físicos 2 ou 4 do Raspberry Pi (5V)**, pois os pinos lógicos operam em 3.3V.

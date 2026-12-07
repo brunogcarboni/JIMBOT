@@ -25,6 +25,10 @@ flowchart LR
 - **Atuação:** 2× drivers de motor de passo **TB6560** + 2× motores de passo (NEMA 17 / 17HS4401)
 - **Alimentação e Conexões:** Fonte **12 V** (AntMiner / drivers), fonte **5 V / 2.5 A+** (Raspberry Pi 3), jumpers fêmea-fêmea (ponte UART no conector **J12** e sinais de motor em **J7**/**J8**) e cabo Ethernet (para diagnóstico inicial)
 
+![Bancada completa do JimBot: notebook, AntMiner, Raspberry Pi 3, fonte 12 V, osciloscópio e fonte de bancada](../images/complete-setup.jpeg)
+
+*Bancada completa: Raspberry Pi 3, placa AntMiner, fonte de 12 V, cabo JTAG e instrumentos de medição.*
+
 ---
 
 ## 📚 Ordem de Leitura Recomendada

@@ -25,6 +25,11 @@ A arquitetura de acionamento dos motores de passo (controlados por drivers **TB6
 ## 1. Carregando o Firmware na Placa AntMiner via XSCT
 
 1. Ligue a alimentação da placa AntMiner (**12V**) e do Raspberry Pi 3 (**5V**).
+
+   ![Fonte de 12 V ligada à AntMiner pelo breakout, com Platform Cable USB e pontas de prova](../../images/font-miner-connect.jpeg)
+
+   *Fonte de 12 V ligada à AntMiner (cabos amarelo/preto no breakout), Xilinx Platform Cable USB no JTAG e pontas de prova para conferir **J7**/**J8**.*
+
 2. No terminal do PC Ubuntu conectado via JTAG à AntMiner, execute o script XSCT para carregar o bitstream de 4 estados na FPGA e o executável `jimbot_motor_test.elf` (que escuta os comandos na UART) no processador ARM:
 
 ```bash

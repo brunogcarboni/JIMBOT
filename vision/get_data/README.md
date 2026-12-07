@@ -1,6 +1,6 @@
 # Coleta do dataset
 
-Este pipeline filma o objeto com a webcam e grava um dataset COCO para o NanoDet. A cor só propõe regiões. A forma compacta e a textura interna confirmam qual mancha é o objeto. Cada detecção salva o frame cru e a caixa, espera 15 frames e segue, até 250 imagens.
+Esta etapa filma o objeto com a webcam e grava um dataset COCO para o NanoDet. A cor só propõe regiões. A forma compacta e a textura interna confirmam qual mancha é o objeto. Cada detecção salva o frame cru e a caixa, espera 15 frames e segue, até 250 imagens.
 
 Rode de dentro desta pasta:
 
